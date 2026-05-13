@@ -1,8 +1,6 @@
 import { SiteHeader } from './SiteHeader'
-import { HeroToday } from './HeroToday'
-import { ThisMonthCard } from './ThisMonthCard'
-import { ThemeGallery } from './ThemeGallery'
-import { Features } from './Features'
+import { HomeHero } from './HomeHero'
+import { ThemeStrip } from './ThemeStrip'
 import { SiteFooter } from './SiteFooter'
 import type { Route } from '@/hooks/useRoute'
 import { setLaunch } from '@/hooks/useStudioLaunch'
@@ -22,10 +20,8 @@ export function Home({ route, onNavigate }: Props) {
     <div className="flex min-h-svh flex-col bg-background">
       <SiteHeader route={route} onNavigate={onNavigate} />
       <main className="flex-1">
-        <HeroToday />
-        <ThisMonthCard onLaunchStudio={launchStudio} />
-        <ThemeGallery onLaunchStudio={launchStudio} />
-        <Features />
+        <HomeHero onLaunchStudio={launchStudio} />
+        <ThemeStrip onLaunchStudio={launchStudio} />
       </main>
       <SiteFooter onNavigate={onNavigate} />
     </div>

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import type { CalendarConfig } from '@/lib/types'
-import { addMonths, daysBetween, fromISODate } from '@/lib/date-utils'
+import type { CalendarConfig, FooterSettings, MarkedDate } from '@/lib/types'
+import { firstMarkDate } from '@/lib/marks'
+import { fromISODate } from '@/lib/date-utils'
 import { Calendar } from './Calendar'
 
 type Props = {
@@ -9,20 +10,16 @@ type Props = {
 }
 
 export function MonthLayout({ config, today }: Props) {
-  const months = useMemo(() => {
-    const start = new Date(config.startYear, config.startMonth, 1)
-    return Array.from({ length: config.monthCount }, (_, i) => {
-      const d = addMonths(start, i)
-      return { year: d.getFullYear(), month: d.getMonth() }
-    })
-  }, [config.startYear, config.startMonth, config.monthCount])
+  const months = config.months
+  const fs = config.footerSettings
 
-  const countdown = useMemo(() => {
-    if (!config.countdownTo) return null
-    const target = fromISODate(config.countdownTo)
-    const days = daysBetween(new Date(today), target)
-    return { days, target }
-  }, [config.countdownTo, today])
+  const footerMarks = useMemo(
+    () =>
+      config.markedDates
+        .filter((m) => m.showInFooter)
+        .sort((a, b) => firstMarkDate(a).localeCompare(firstMarkDate(b))),
+    [config.markedDates]
+  )
 
   let layoutStyle: React.CSSProperties
   if (config.arrangement === 'row') {
@@ -44,6 +41,11 @@ export function MonthLayout({ config, today }: Props) {
     }
   }
 
+  const entryGap = fs.density === 'tight' ? 2 : fs.density === 'loose' ? 8 : 4
+  const entryAlign =
+    fs.align === 'left' ? 'flex-start' : fs.align === 'right' ? 'flex-end' : 'center'
+  const textAlign = fs.align
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%' }}>
       <div style={layoutStyle}>
@@ -52,31 +54,228 @@ export function MonthLayout({ config, today }: Props) {
         ))}
       </div>
 
-      {(countdown || config.pageNote) && (
+      {(footerMarks.length > 0 || config.pageNote) && (
         <div
           style={{
             color: config.pageNoteColor,
-            fontSize: 13,
+            fontSize: fs.fontSize,
             fontFamily: 'inherit',
-            textAlign: 'center',
+            textAlign,
             display: 'flex',
             flexDirection: 'column',
-            gap: 4,
+            alignItems: entryAlign,
+            gap: entryGap,
             paddingTop: 4,
           }}
         >
-          {countdown && (
-            <div style={{ fontWeight: 600 }}>
-              {countdown.days > 0
-                ? `${countdown.days} day${countdown.days === 1 ? '' : 's'} until ${config.countdownLabel || 'event'}`
-                : countdown.days === 0
-                ? `Today is ${config.countdownLabel || 'the day'}`
-                : `${Math.abs(countdown.days)} day${countdown.days === -1 ? '' : 's'} since ${config.countdownLabel || 'event'}`}
-            </div>
-          )}
+          {footerMarks.map((m) => (
+            <FooterEntry key={m.id} mark={m} config={config} fs={fs} />
+          ))}
           {config.pageNote && <div style={{ opacity: 0.8 }}>{config.pageNote}</div>}
         </div>
       )}
     </div>
   )
+}
+
+function FooterEntry({ mark, config, fs }: { mark: MarkedDate; config: CalendarConfig; fs: FooterSettings }) {
+  const chipBg = mark.color ?? config.theme.markedBg
+  const chipColor = config.theme.markedColor
+  const showEmoji = fs.showEmoji && !!mark.symbol
+  const showTitle = fs.showTitle && !!mark.label
+  const showDesc = fs.showDescription && !!mark.description
+  const showDate = fs.showDate
+  const date = showDate ? formatDate(mark, fs, config.locale) : null
+  const hasHead = showEmoji || showTitle
+
+  if (fs.style === 'chip') {
+    return (
+      <div style={inlineRow(fs)}>
+        {hasHead && (
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              padding: '1px 8px',
+              borderRadius: 999,
+              background: chipBg,
+              color: chipColor,
+              fontWeight: 600,
+              lineHeight: 1.4,
+            }}
+          >
+            {showEmoji && <span>{mark.symbol}</span>}
+            {showTitle && <span>{mark.label}</span>}
+          </span>
+        )}
+        {showDesc && (
+          <>
+            {hasHead && <span style={{ opacity: 0.4 }}>—</span>}
+            <span style={{ opacity: 0.75 }}>{mark.description}</span>
+          </>
+        )}
+        {showDate && (hasHead || showDesc) && <span style={{ opacity: 0.4 }}>{fs.separator}</span>}
+        {showDate && <span style={{ opacity: 0.8 }}>{date}</span>}
+      </div>
+    )
+  }
+
+  if (fs.style === 'inline') {
+    return (
+      <div style={inlineRow(fs)}>
+        {hasHead && (
+          <span style={{ color: chipBg, fontWeight: 600 }}>
+            {showEmoji && <span>{mark.symbol} </span>}
+            {showTitle && <span>{mark.label}</span>}
+          </span>
+        )}
+        {showDesc && (
+          <>
+            {hasHead && <span style={{ opacity: 0.4 }}>—</span>}
+            <span style={{ opacity: 0.75 }}>{mark.description}</span>
+          </>
+        )}
+        {showDate && (hasHead || showDesc) && <span style={{ opacity: 0.4 }}>{fs.separator}</span>}
+        {showDate && <span style={{ opacity: 0.8 }}>{date}</span>}
+      </div>
+    )
+  }
+
+  if (fs.style === 'underline') {
+    return (
+      <div style={inlineRow(fs)}>
+        {hasHead && (
+          <span
+            style={{
+              fontWeight: 600,
+              borderBottom: `2px solid ${chipBg}`,
+              paddingBottom: 1,
+            }}
+          >
+            {showEmoji && <span>{mark.symbol} </span>}
+            {showTitle && <span>{mark.label}</span>}
+          </span>
+        )}
+        {showDesc && (
+          <>
+            {hasHead && <span style={{ opacity: 0.4 }}>—</span>}
+            <span style={{ opacity: 0.75 }}>{mark.description}</span>
+          </>
+        )}
+        {showDate && (hasHead || showDesc) && <span style={{ opacity: 0.4 }}>{fs.separator}</span>}
+        {showDate && <span style={{ opacity: 0.8 }}>{date}</span>}
+      </div>
+    )
+  }
+
+  if (fs.style === 'card') {
+    return (
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '4px 10px',
+          borderRadius: 8,
+          background: `color-mix(in oklch, ${chipBg} 25%, transparent)`,
+          border: `1px solid color-mix(in oklch, ${chipBg} 60%, transparent)`,
+        }}
+      >
+        {showEmoji && <span>{mark.symbol}</span>}
+        {showTitle && <span style={{ fontWeight: 600 }}>{mark.label}</span>}
+        {showDesc && (
+          <>
+            {(showEmoji || showTitle) && <span style={{ opacity: 0.4 }}>—</span>}
+            <span style={{ opacity: 0.8 }}>{mark.description}</span>
+          </>
+        )}
+        {showDate && (
+          <>
+            {(showEmoji || showTitle || showDesc) && <span style={{ opacity: 0.4 }}>{fs.separator}</span>}
+            <span style={{ opacity: 0.8 }}>{date}</span>
+          </>
+        )}
+      </div>
+    )
+  }
+
+  // 'plain' — no colors, no chip, just text separated by the chosen glyph.
+  const parts = [
+    showEmoji && mark.symbol,
+    showTitle && mark.label,
+    showDesc && mark.description,
+    showDate && date,
+  ].filter(Boolean)
+  return (
+    <div style={{ ...inlineRow(fs), opacity: 0.85 }}>
+      {parts.map((part, i) => (
+        <span key={i}>
+          {part}
+          {i < parts.length - 1 && <span style={{ opacity: 0.4, marginLeft: 4 }}>{fs.separator}</span>}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function inlineRow(fs: FooterSettings): React.CSSProperties {
+  const gap = fs.density === 'tight' ? 4 : fs.density === 'loose' ? 8 : 6
+  return {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap,
+    flexWrap: 'wrap',
+  }
+}
+
+function formatDate(mark: MarkedDate, fs: FooterSettings, locale: string): string {
+  // Long format defers to formatMarkDates for nice "May 27 – 29, 2026" output.
+  // Other formats render the start/single date in the requested form.
+  if (fs.dateFormat === 'long') {
+    // Inline copy of formatMarkDates' "long" behavior so we can keep this
+    // function self-contained for non-long formats below.
+    return formatLongRange(mark, locale)
+  }
+  const start =
+    mark.kind === 'single' ? mark.date : mark.kind === 'range' ? mark.start : [...mark.dates].sort()[0]
+  if (!start) return ''
+  const d = fromISODate(start)
+  if (fs.dateFormat === 'short') {
+    return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(d)
+  }
+  if (fs.dateFormat === 'numeric') {
+    return new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+  }
+  // iso
+  return start
+}
+
+function formatLongRange(mark: MarkedDate, locale: string): string {
+  // Re-implemented here so this function doesn't need the formatMarkDates
+  // import path (avoids a circular hop). Same behavior as lib/marks's long fmt.
+  const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, opts).format(fromISODate(iso))
+  if (mark.kind === 'single') {
+    return fmt(mark.date, { month: 'short', day: 'numeric', year: 'numeric' })
+  }
+  if (mark.kind === 'range') {
+    const a = fromISODate(mark.start)
+    const b = fromISODate(mark.end)
+    const sameYear = a.getFullYear() === b.getFullYear()
+    const sameMonth = sameYear && a.getMonth() === b.getMonth()
+    if (sameMonth) {
+      const month = new Intl.DateTimeFormat(locale, { month: 'short' }).format(a)
+      return `${month} ${a.getDate()}–${b.getDate()}, ${a.getFullYear()}`
+    }
+    if (sameYear) {
+      return `${fmt(mark.start, { month: 'short', day: 'numeric' })} – ${fmt(mark.end, { month: 'short', day: 'numeric', year: 'numeric' })}`
+    }
+    return `${fmt(mark.start, { month: 'short', day: 'numeric', year: 'numeric' })} – ${fmt(mark.end, { month: 'short', day: 'numeric', year: 'numeric' })}`
+  }
+  // multi
+  const dates = [...mark.dates].sort()
+  if (!dates.length) return ''
+  if (dates.length <= 4) return dates.map((d) => fmt(d, { month: 'short', day: 'numeric' })).join(', ')
+  return dates.slice(0, 3).map((d) => fmt(d, { month: 'short', day: 'numeric' })).join(', ') + ` + ${dates.length - 3} more`
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Combobox } from '@/components/ui/combobox'
 import { Label } from '@/components/ui/label'
 import { COUNTRIES, getHolidays } from '@/lib/holidays'
 import { fromISODate } from '@/lib/date-utils'
@@ -27,16 +27,17 @@ export function NextHolidaysWidget() {
       <div className="space-y-3">
         <div>
           <Label className="mb-1.5 block">Country</Label>
-          <Select value={country} onValueChange={setCountry}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {COUNTRIES.map((c) => (
-                <SelectItem key={c.code} value={c.code}>
-                  <span className="mr-2">{c.flag}</span>{c.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            value={country}
+            onChange={setCountry}
+            searchPlaceholder="Search countries…"
+            options={COUNTRIES.map((c) => ({
+              value: c.code,
+              label: c.name,
+              leading: <span>{c.flag}</span>,
+              keywords: [c.code],
+            }))}
+          />
         </div>
 
         <ul className="space-y-1.5">

@@ -12,6 +12,7 @@ import {
 } from '@/lib/date-utils'
 import { fontStack } from '@/lib/fonts'
 import { getHolidays } from '@/lib/holidays'
+import { expandMarkDates } from '@/lib/marks'
 import { CalendarHeader } from './CalendarHeader'
 import { DayCell } from './DayCell'
 
@@ -36,11 +37,26 @@ export function Calendar({ year, month, config, today }: Props) {
     return config.showAdjacentDays ? all : trimEmptyRows(all)
   }, [cells, config.showAdjacentDays])
 
+  // For each ISO date, the mark that applies (if any). A mark with kind=range
+  // or kind=multi registers itself on every date it covers.
   const markedByDate = useMemo(() => {
     const map = new Map<string, MarkedDate>()
-    for (const m of config.markedDates) map.set(m.date, m)
+    for (const m of config.markedDates) {
+      for (const iso of expandMarkDates(m)) {
+        // First-write wins if two marks overlap.
+        if (!map.has(iso)) map.set(iso, m)
+      }
+    }
     return map
   }, [config.markedDates])
+
+  // If ANY mark in the config opts into "Show title under date", every
+  // cell in every rendered month reserves the same label slot — so months
+  // without any labeled marks still read at the same scale as months that do.
+  const reserveLabelSlot = useMemo(
+    () => config.markedDates.some((m) => m.showLabelUnderDay && m.label),
+    [config.markedDates]
+  )
 
   const holidays = useMemo(() => {
     if (!config.showHolidays || !config.holidayCountry) return new Map<string, string>()
@@ -147,6 +163,32 @@ export function Calendar({ year, month, config, today }: Props) {
               const isToday = config.showToday && isSameDay(cell.date, today)
               const marked = markedByDate.get(iso)
               const holidayName = holidays.get(iso)
+
+              // Only ranges visually "connect" cells. Multi and single keep
+              // their own pill shape.
+              let joinsLeft = false
+              let joinsRight = false
+              let isRangeSegmentMiddle = false
+              if (marked && marked.kind === 'range') {
+                const left = ci > 0 ? markedByDate.get(toISODate(week[ci - 1].date)) : undefined
+                const right = ci < week.length - 1 ? markedByDate.get(toISODate(week[ci + 1].date)) : undefined
+                joinsLeft = left?.id === marked.id
+                joinsRight = right?.id === marked.id
+
+                // Find the bounds of this row's contiguous segment of the
+                // same range, so the label can sit in the middle cell.
+                let segStart = ci
+                while (segStart > 0 && markedByDate.get(toISODate(week[segStart - 1].date))?.id === marked.id) {
+                  segStart--
+                }
+                let segEnd = ci
+                while (segEnd < week.length - 1 && markedByDate.get(toISODate(week[segEnd + 1].date))?.id === marked.id) {
+                  segEnd++
+                }
+                const midCi = Math.floor((segStart + segEnd) / 2)
+                isRangeSegmentMiddle = ci === midCi
+              }
+
               return (
                 <DayCell
                   key={ci}
@@ -157,6 +199,10 @@ export function Calendar({ year, month, config, today }: Props) {
                   marked={marked}
                   isHoliday={!!holidayName && cell.inMonth}
                   holidayName={holidayName}
+                  reserveLabelSlot={reserveLabelSlot}
+                  joinsLeft={joinsLeft}
+                  joinsRight={joinsRight}
+                  isRangeSegmentMiddle={isRangeSegmentMiddle}
                 />
               )
             })}

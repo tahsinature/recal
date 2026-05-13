@@ -1,10 +1,11 @@
+import { useState } from 'react'
 import { SiteHeader } from './SiteHeader'
 import { WorldClocksWidget } from './widgets/WorldClocksWidget'
 import { DaysBetweenWidget } from './widgets/DaysBetweenWidget'
 import { DateMathWidget } from './widgets/DateMathWidget'
 import { NextHolidaysWidget } from './widgets/NextHolidaysWidget'
 import { MoonPhaseWidget } from './widgets/MoonPhaseWidget'
-import { YearAtGlanceWidget } from './widgets/YearAtGlanceWidget'
+import { YearHeatmap } from './widgets/YearHeatmap'
 import { OnThisDayWidget } from './widgets/OnThisDayWidget'
 import { CountdownsWidget } from './widgets/CountdownsWidget'
 import type { Route } from '@/hooks/useRoute'
@@ -15,23 +16,30 @@ type Props = {
 }
 
 export function Tools({ route, onNavigate }: Props) {
+  const [today] = useState(() => new Date())
+
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <SiteHeader route={route} onNavigate={onNavigate} />
 
-      <main className="flex-1 px-6 py-10">
+      <main className="flex-1 px-5 py-10">
         <div className="mx-auto max-w-6xl">
-          <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Calendar toolkit</div>
-          <h1 className="mt-2 font-display text-5xl">A little belt of useful tools.</h1>
-          <p className="mt-3 max-w-xl text-sm text-muted-foreground">
-            Quick utilities for the day-to-day: figure out a gap between two dates, see the moon tonight, watch the year tick by. Everything works offline and remembers your settings.
-          </p>
+          {/* Hero — slim, mono, terse */}
+          <div className="flex items-baseline justify-between text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+            <span>toolkit</span>
+            <span className="lowercase">offline · remembers your settings</span>
+          </div>
+          <h1 className="mt-3 text-2xl font-medium leading-tight md:text-3xl">
+            A little belt of useful tools.
+          </h1>
 
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {/* Highlights: year-at-a-glance spans 2 cols on xl */}
-            <div className="xl:col-span-2">
-              <YearAtGlanceWidget />
-            </div>
+          {/* Year heatmap — full-width banner */}
+          <div className="mt-8">
+            <YearHeatmap today={today} />
+          </div>
+
+          {/* Widgets grid — single column-width cards */}
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <CountdownsWidget />
             <WorldClocksWidget />
             <DaysBetweenWidget />

@@ -1,7 +1,7 @@
 import { Plus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Combobox } from '@/components/ui/combobox'
 import { useTick } from '@/hooks/useTick'
 import { fmtDayInZone, fmtTimeInZone } from '@/lib/time-utils'
 import { ToolCard } from './ToolCard'
@@ -70,17 +70,23 @@ export function WorldClocksWidget() {
         </Button>
       ) : (
         <div className="mt-3 flex gap-2">
-          <Select onValueChange={(v) => {
-            if (!zones.includes(v)) setZones((s) => [...s, v])
-            setAdding(false)
-          }}>
-            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Pick a city…" /></SelectTrigger>
-            <SelectContent>
-              {ZONES.filter((z) => !zones.includes(z.id)).map((z) => (
-                <SelectItem key={z.id} value={z.id}>{z.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex-1">
+            <Combobox
+              value=""
+              onChange={(v) => {
+                if (v && !zones.includes(v)) setZones((s) => [...s, v])
+                setAdding(false)
+              }}
+              placeholder="Pick a city…"
+              searchPlaceholder="Search cities…"
+              options={ZONES.filter((z) => !zones.includes(z.id)).map((z) => ({
+                value: z.id,
+                label: z.label,
+                hint: z.id.split('/').pop(),
+                keywords: [z.id],
+              }))}
+            />
+          </div>
           <Button variant="ghost" size="sm" onClick={() => setAdding(false)}>Cancel</Button>
         </div>
       )}

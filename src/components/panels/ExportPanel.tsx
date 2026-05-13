@@ -1,6 +1,5 @@
 import { Download, Copy, FileImage, FileType2, FileCode2, Link2, Check } from 'lucide-react'
 import { useState } from 'react'
-import type { CalendarConfig } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -9,15 +8,16 @@ import { exportPng, copyPngToClipboard } from '@/components/export/pngExporter'
 import { exportSvg } from '@/components/export/svgExporter'
 import { exportPdf } from '@/components/export/pdfExporter'
 import { exportHtmlSnippet } from '@/components/export/htmlExporter'
+import { useCalendarConfig, useCalendarStore } from '@/hooks/useCalendarStore'
 
 type Props = {
-  config: CalendarConfig
-  onPatch: (patch: Partial<CalendarConfig>) => void
   getCanvasEl: () => HTMLElement | null
   copyShareUrl: () => Promise<string>
 }
 
-export function ExportPanel({ config, onPatch, getCanvasEl, copyShareUrl }: Props) {
+export function ExportPanel({ getCanvasEl, copyShareUrl }: Props) {
+  const config = useCalendarConfig()
+  const patch = useCalendarStore((s) => s.patch)
   const [scale, setScale] = useState(2)
   const [status, setStatus] = useState<string | null>(null)
   const [shareCopied, setShareCopied] = useState(false)
@@ -45,7 +45,7 @@ export function ExportPanel({ config, onPatch, getCanvasEl, copyShareUrl }: Prop
     <div className="space-y-5">
       <PanelGroup title="Page background for export">
         <RowInline label="Transparent">
-          <Switch checked={config.pageBackgroundTransparent} onCheckedChange={(v) => onPatch({ pageBackgroundTransparent: v })} />
+          <Switch checked={config.pageBackgroundTransparent} onCheckedChange={(v) => patch({ pageBackgroundTransparent: v })} />
         </RowInline>
       </PanelGroup>
 

@@ -4,33 +4,34 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-background: oklch(0.99 0.003 285);
-  --color-foreground: oklch(0.18 0.012 285);
-  --color-card: oklch(1 0 0);
-  --color-card-foreground: oklch(0.18 0.012 285);
-  --color-popover: oklch(1 0 0);
-  --color-popover-foreground: oklch(0.18 0.012 285);
-  --color-primary: oklch(0.21 0.013 285);
+  /* Light mode — softened off-white "paper" feel, not pure white. */
+  --color-background: oklch(0.965 0.004 285);
+  --color-foreground: oklch(0.2 0.012 285);
+  --color-card: oklch(0.99 0.002 285);
+  --color-card-foreground: oklch(0.2 0.012 285);
+  --color-popover: oklch(0.99 0.002 285);
+  --color-popover-foreground: oklch(0.2 0.012 285);
+  --color-primary: oklch(0.22 0.013 285);
   --color-primary-foreground: oklch(0.985 0 0);
-  --color-secondary: oklch(0.965 0.005 285);
-  --color-secondary-foreground: oklch(0.21 0.013 285);
-  --color-muted: oklch(0.965 0.005 285);
-  --color-muted-foreground: oklch(0.55 0.013 285);
-  --color-accent: oklch(0.65 0.22 295);
+  --color-secondary: oklch(0.94 0.005 285);
+  --color-secondary-foreground: oklch(0.22 0.013 285);
+  --color-muted: oklch(0.93 0.005 285);
+  --color-muted-foreground: oklch(0.5 0.013 285);
+  --color-accent: oklch(0.58 0.22 295);
   --color-accent-foreground: oklch(0.985 0 0);
   --color-destructive: oklch(0.6 0.21 27);
   --color-destructive-foreground: oklch(0.985 0 0);
-  --color-border: oklch(0.92 0.005 285);
-  --color-input: oklch(0.92 0.005 285);
-  --color-ring: oklch(0.65 0.22 295);
+  --color-border: oklch(0.88 0.005 285);
+  --color-input: oklch(0.88 0.005 285);
+  --color-ring: oklch(0.58 0.22 295);
 
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -60,6 +61,11 @@
   * {
     border-color: var(--color-border);
   }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  [role="tab"]:not(:disabled) {
+    cursor: pointer;
+  }
   html, body, #root {
     height: 100%;
   }
@@ -68,7 +74,9 @@
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01", "ss03";
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -98,4 +106,18 @@
     background: var(--color-border);
     border-radius: 999px;
   }
+}
+
+/* Active Radix tab — UNLAYERED on purpose so it wins over Tailwind utility
+   classes (which live in @layer utilities). With CSS cascade layers,
+   unlayered rules trump layered rules regardless of selector specificity. */
+[role="tab"][data-state="active"] {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.12),
+    0 2px 4px -2px rgb(0 0 0 / 0.08);
+}
+[role="tab"][data-state="active"] svg {
+  color: var(--color-background);
 }

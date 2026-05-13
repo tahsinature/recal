@@ -1,7 +1,7 @@
-import { Moon, Sun, Wand2 } from 'lucide-react'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { Moon, Sun, ArrowUpRight } from 'lucide-react'
+import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
+import { useThemeMode } from '@/hooks/useThemeMode'
 import type { Route } from '@/hooks/useRoute'
 
 type Props = {
@@ -10,58 +10,69 @@ type Props = {
 }
 
 const LINKS: { id: Route; label: string }[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'tools', label: 'Tools' },
+  { id: 'home', label: 'home' },
+  { id: 'tools', label: 'tools' },
 ]
 
 export function SiteHeader({ route, onNavigate }: Props) {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-
-  function toggleTheme() {
-    const next = !dark
-    setDark(next)
-    document.documentElement.classList.toggle('dark', next)
-  }
+  const { dark, toggle } = useThemeMode()
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/85 px-6 backdrop-blur">
-      <button
-        type="button"
-        onClick={() => onNavigate('home')}
-        className="flex items-center gap-2 font-display text-xl leading-none tracking-tight"
-      >
-        <span
-          aria-hidden
-          className="inline-flex size-7 items-center justify-center rounded-md bg-foreground text-background text-[11px] font-bold"
+    <header className="sticky top-0 z-30 h-11 border-b bg-background/70 backdrop-blur supports-[backdrop-filter]:bg-background/55">
+      <div className="mx-auto flex h-full max-w-6xl items-center gap-3 sm:gap-6 md:gap-8 px-4 sm:px-5 text-[12px] tabular-nums">
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="flex items-center gap-2 font-medium text-foreground"
         >
-          R
-        </span>
-        <span className="font-semibold">Recal</span>
-      </button>
+          <Logo size={16} className="text-foreground" />
+          <span className="lowercase tracking-tight">recal</span>
+        </button>
 
-      <nav className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full border bg-card p-1">
-        {LINKS.map((l) => (
+        <span className="hidden sm:inline text-muted-foreground/40">/</span>
+
+        <nav className="flex items-center gap-3 sm:gap-5">
+          {LINKS.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              onClick={() => onNavigate(l.id)}
+              className={cn(
+                'relative -my-2 py-2 lowercase transition-colors',
+                route === l.id
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {l.label}
+              {route === l.id && (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 -bottom-px h-px bg-foreground"
+                />
+              )}
+            </button>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-3 sm:gap-4">
           <button
-            key={l.id}
             type="button"
-            onClick={() => onNavigate(l.id)}
-            className={cn(
-              'rounded-full px-3.5 py-1 text-xs font-medium transition-colors',
-              route === l.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-            )}
+            onClick={toggle}
+            aria-label="Toggle theme"
+            className="text-muted-foreground transition-colors hover:text-foreground"
           >
-            {l.label}
+            {dark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
           </button>
-        ))}
-      </nav>
-
-      <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon-sm" onClick={toggleTheme}>
-          {dark ? <Sun /> : <Moon />}
-        </Button>
-        <Button variant="accent" size="sm" onClick={() => onNavigate('studio')}>
-          <Wand2 />Open Studio
-        </Button>
+          <button
+            type="button"
+            onClick={() => onNavigate('studio')}
+            className="group inline-flex items-center gap-1.5 text-foreground"
+          >
+            <span className="lowercase">studio</span>
+            <ArrowUpRight className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </button>
+        </div>
       </div>
     </header>
   )

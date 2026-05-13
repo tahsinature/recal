@@ -1,75 +1,28 @@
-# React + TypeScript + Vite
+<div align="center">
+  <img src="public/favicon.svg" alt="Recal" width="96" height="96" />
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+  <h1>Recal</h1>
 
-Currently, two official plugins are available:
+  <p>Design beautiful mini calendars for documents, slides, and prints — plus a handy set of date tools.</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+  <p>
+    <a href="https://tahsinature.github.io/recal/">Live demo →</a>
+  </p>
+</div>
 
-## React Compiler
+<br />
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+### What you can do
 
-Note: This will impact Vite dev & build performances.
+- **Generate calendars** — pick a month or year, style it your way, and drop it into any document or slide.
+- **Style with themes & fonts** — curated themes, font pairings, and page sizes for print or screen.
+- **Localize** — locales, week-start rules, and built-in holiday sets.
+- **Export** — PNG or PDF, ready to share or print.
 
-## Expanding the ESLint configuration
+### Date tools
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+A small collection of utilities that live alongside the generator — for the moments you just need a quick answer.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- Day, week, and year math
+- Holidays for the selected locale
+- On-this-day facts

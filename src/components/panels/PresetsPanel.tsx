@@ -1,24 +1,20 @@
 import { Bookmark, Trash2, Plus } from 'lucide-react'
 import { useState } from 'react'
-import type { CalendarConfig, SavedPreset } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PanelGroup } from './PanelGroup'
+import { useLocalPresets } from '@/hooks/useLocalPresets'
+import { useCalendarConfig, useCalendarStore } from '@/hooks/useCalendarStore'
 
-type Props = {
-  config: CalendarConfig
-  presets: SavedPreset[]
-  onSave: (name: string, config: CalendarConfig) => void
-  onLoad: (config: CalendarConfig) => void
-  onRemove: (id: string) => void
-}
-
-export function PresetsPanel({ config, presets, onSave, onLoad, onRemove }: Props) {
+export function PresetsPanel() {
+  const config = useCalendarConfig()
+  const load = useCalendarStore((s) => s.load)
+  const { presets, save, remove } = useLocalPresets()
   const [name, setName] = useState('')
 
-  function save() {
+  function savePreset() {
     const trimmed = name.trim() || `Preset ${presets.length + 1}`
-    onSave(trimmed, config)
+    save(trimmed, config)
     setName('')
   }
 
@@ -31,9 +27,9 @@ export function PresetsPanel({ config, presets, onSave, onLoad, onRemove }: Prop
             onChange={(e) => setName(e.target.value)}
             placeholder="Preset name"
             className="text-xs"
-            onKeyDown={(e) => e.key === 'Enter' && save()}
+            onKeyDown={(e) => e.key === 'Enter' && savePreset()}
           />
-          <Button onClick={save} size="sm"><Plus />Save</Button>
+          <Button onClick={savePreset} size="sm"><Plus />Save</Button>
         </div>
       </PanelGroup>
 
@@ -48,13 +44,13 @@ export function PresetsPanel({ config, presets, onSave, onLoad, onRemove }: Prop
               <div key={p.id} className="group flex items-center justify-between rounded-md border bg-card px-2 py-1.5 transition hover:border-accent/40">
                 <button
                   type="button"
-                  onClick={() => onLoad(p.config)}
+                  onClick={() => load(p.config)}
                   className="flex items-center gap-2 text-xs font-medium text-left flex-1"
                 >
                   <Bookmark className="size-3.5 text-muted-foreground" />
                   {p.name}
                 </button>
-                <Button variant="ghost" size="icon-sm" onClick={() => onRemove(p.id)}>
+                <Button variant="ghost" size="icon-sm" onClick={() => remove(p.id)}>
                   <Trash2 className="size-3.5" />
                 </Button>
               </div>

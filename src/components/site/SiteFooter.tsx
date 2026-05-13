@@ -1,5 +1,4 @@
-import { ArrowRight, Wand2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowUpRight } from 'lucide-react'
 import type { Route } from '@/hooks/useRoute'
 
 type Props = {
@@ -8,23 +7,17 @@ type Props = {
 
 export function SiteFooter({ onNavigate }: Props) {
   return (
-    <footer className="border-t bg-muted/30 px-6 py-16">
-      <div className="mx-auto flex max-w-6xl flex-col items-center text-center">
-        <h2 className="font-display text-4xl md:text-5xl">Ready to design your calendar?</h2>
-        <p className="mt-3 max-w-md text-sm text-muted-foreground">
-          The Studio is one click away. Build it, share it, export it.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          <Button size="lg" variant="accent" onClick={() => onNavigate('studio')}>
-            <Wand2 />Open Studio<ArrowRight />
-          </Button>
-          <Button size="lg" variant="ghost" onClick={() => onNavigate('tools')}>
-            Browse Tools
-          </Button>
-        </div>
-        <p className="mt-10 text-[11px] text-muted-foreground/60">
-          Recal · A beautiful calendar generator
-        </p>
+    <footer className="px-5 py-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+        <span>recal / mini calendars for documents</span>
+        <button
+          type="button"
+          onClick={() => onNavigate('studio')}
+          className="group inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+        >
+          <span>open studio</span>
+          <ArrowUpRight className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </button>
       </div>
     </footer>
   )
