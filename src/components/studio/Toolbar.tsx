@@ -1,8 +1,9 @@
-import { Undo2, Redo2, Shuffle, RotateCcw, Download, Link2, Moon, Sun, Sparkles } from 'lucide-react'
+import { Undo2, Redo2, Shuffle, RotateCcw, Download, Link2, Moon, Sun, Home, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import type { Route } from '@/hooks/useRoute'
 
 type Props = {
   canUndo: boolean
@@ -13,9 +14,10 @@ type Props = {
   onReset: () => void
   onCopyUrl: () => Promise<string>
   onQuickExport: () => void
+  onNavigate: (r: Route) => void
 }
 
-export function Toolbar({ canUndo, canRedo, onUndo, onRedo, onSurprise, onReset, onCopyUrl, onQuickExport }: Props) {
+export function Toolbar({ canUndo, canRedo, onUndo, onRedo, onSurprise, onReset, onCopyUrl, onQuickExport, onNavigate }: Props) {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [copied, setCopied] = useState(false)
 
@@ -28,7 +30,11 @@ export function Toolbar({ canUndo, canRedo, onUndo, onRedo, onSurprise, onReset,
   return (
     <header className="flex h-12 items-center justify-between border-b bg-card px-3">
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 font-display text-lg leading-none tracking-tight">
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="flex items-center gap-2 font-display text-lg leading-none tracking-tight"
+        >
           <span
             aria-hidden
             className="inline-flex size-6 items-center justify-center rounded-md bg-foreground text-background text-[10px] font-bold"
@@ -37,7 +43,20 @@ export function Toolbar({ canUndo, canRedo, onUndo, onRedo, onSurprise, onReset,
           </span>
           <span className="font-semibold">Recal</span>
           <span className="text-[10px] uppercase tracking-widest text-muted-foreground/70 ml-1">Studio</span>
-        </div>
+        </button>
+        <Separator orientation="vertical" className="h-5" />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon-sm" onClick={() => onNavigate('home')}><Home /></Button>
+          </TooltipTrigger>
+          <TooltipContent>Home</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon-sm" onClick={() => onNavigate('tools')}><Wrench /></Button>
+          </TooltipTrigger>
+          <TooltipContent>Tools</TooltipContent>
+        </Tooltip>
       </div>
 
       <div className="flex items-center gap-1">
@@ -90,14 +109,6 @@ export function Toolbar({ canUndo, canRedo, onUndo, onRedo, onSurprise, onReset,
             </Button>
           </TooltipTrigger>
           <TooltipContent>Toggle UI theme</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" disabled>
-              <Sparkles />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Made with ♥</TooltipContent>
         </Tooltip>
       </div>
     </header>

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toolbar } from './Toolbar'
 import { Sidebar } from './Sidebar'
@@ -7,17 +7,33 @@ import { useCalendarStore, defaultConfig } from '@/hooks/useCalendarStore'
 import { useUrlShare } from '@/hooks/useUrlShare'
 import { useLocalPresets } from '@/hooks/useLocalPresets'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { consumeLaunch } from '@/hooks/useStudioLaunch'
+import type { Route } from '@/hooks/useRoute'
 import { THEMES } from '@/lib/themes'
 import { exportPng } from '@/components/export/pngExporter'
 import { ensureFontLoaded } from '@/lib/fonts'
 
-export function AppShell() {
+type ShellProps = {
+  onNavigate: (r: Route) => void
+}
+
+export function AppShell({ onNavigate }: ShellProps) {
   const { config, dispatch, undo, redo, canUndo, canRedo } = useCalendarStore()
   const { copyShareUrl } = useUrlShare(config)
   const { presets, save: savePreset, remove: removePreset } = useLocalPresets()
 
   const canvasRef = useRef<HTMLDivElement>(null)
   const getCanvasEl = useCallback(() => canvasRef.current, [])
+
+  // Apply a one-shot launch handoff (e.g. theme selected on Home)
+  useEffect(() => {
+    const launch = consumeLaunch()
+    if (launch?.themeId) {
+      ensureFontLoaded(THEMES.find((t) => t.id === launch.themeId)?.fontFamily ?? 'Inter')
+      dispatch({ type: 'set-theme', id: launch.themeId })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   function surprise() {
     const t = THEMES[Math.floor(Math.random() * THEMES.length)]
@@ -68,6 +84,7 @@ export function AppShell() {
         onReset={() => dispatch({ type: 'load', config: defaultConfig })}
         onCopyUrl={copyShareUrl}
         onQuickExport={quickExportPng}
+        onNavigate={onNavigate}
       />
       <div className="flex flex-1 overflow-hidden">
         <main className="flex-1 overflow-hidden">
